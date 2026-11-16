@@ -116,7 +116,7 @@ const OverviewPage: FunctionComponent<OverviewPagePropsInterface> = (
 
     return (
         <PageLayout
-            pageTitle="Overview"
+            pageTitle={ t("common:overview") }
             title={
                 userProfileName ? (
                     <div>

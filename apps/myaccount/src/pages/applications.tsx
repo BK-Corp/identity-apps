@@ -46,7 +46,7 @@ const ApplicationsPage = (): ReactElement => {
 
     return (
         <PageLayout
-            pageTitle="Applications"
+            pageTitle={ t("myAccount:pages.applications.title") }
             title={ t("myAccount:pages.applications.title") }
             description={ t("myAccount:pages.applications.subTitle") }
         >

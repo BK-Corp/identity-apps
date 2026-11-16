@@ -35,11 +35,11 @@ import TableRow from "@oxygen-ui/react/TableRow";
 import Typography from "@oxygen-ui/react/Typography";
 import { AsgardeoSPAClient, HttpClientInstance, HttpResponse } from "@asgardeo/auth-react";
 import { IdentifiableComponentInterface } from "@wso2is/core/models";
-import { PageLayout } from "@wso2is/react-components";
+import { PageLayout, PaginationExtraPageSizesContext } from "@wso2is/react-components";
 import {
     Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis
 } from "recharts";
-import React, { FunctionComponent, ReactElement, useCallback, useEffect, useState } from "react";
+import React, { FunctionComponent, ReactElement, useCallback, useContext, useEffect, useState } from "react";
 
 /**
  * The customer admin portal is served from the same origin as the Console (`/quantri`). Its API accepts the
@@ -137,6 +137,7 @@ const EventsTable: FunctionComponent<{ events: ActivityEventInterface[] }> = (
 ): ReactElement => {
     const [ page, setPage ] = useState<number>(0);
     const [ size, setSize ] = useState<number>(10);
+    const extraPageSizes: readonly number[] = useContext(PaginationExtraPageSizesContext);
     const [ open, setOpen ] = useState<string | null>(null);
     const pages: number = Math.max(1, Math.ceil(events.length / size));
     const current: number = Math.min(page, pages - 1);
@@ -192,7 +193,7 @@ const EventsTable: FunctionComponent<{ events: ActivityEventInterface[] }> = (
                 </TableContainer>
                 <Box sx={ { alignItems: "center", display: "flex", flexWrap: "wrap", gap: 1, justifyContent: "flex-end", mt: 2 } }>
                     <Typography variant="body2">Số dòng mỗi trang:</Typography>
-                    { PAGE_SIZES.map((n: number) => (
+                    { [ ...PAGE_SIZES, ...extraPageSizes ].map((n: number) => (
                         <Button key={ n } size="small" variant={ n === size ? "contained" : "outlined" } onClick={ () => { setSize(n); setPage(0); } }>
                             { n }
                         </Button>

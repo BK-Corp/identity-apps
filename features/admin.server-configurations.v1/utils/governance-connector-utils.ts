@@ -232,8 +232,8 @@ export class GovernanceConnectorUtils {
             {
                 connectors: [
                     {
-                        description: "Configure alternative login identifier settings.",
-                        header: "Alternative Login Identifiers",
+                        description: I18n.instance.t("governanceConnectors:listing.cards.alternativeLoginIdentifiers.description"),
+                        header: I18n.instance.t("governanceConnectors:listing.cards.alternativeLoginIdentifiers.title"),
                         id: ServerConfigurationsConstants.MULTI_ATTRIBUTE_LOGIN_CONNECTOR_ID,
                         route: AppConstants.getPaths()
                             .get("GOVERNANCE_CONNECTOR_EDIT")
@@ -244,8 +244,8 @@ export class GovernanceConnectorUtils {
                         testId: "mutli-attribute-login-card"
                     },
                     {
-                        description: "Configure alternative login identifier settings.",
-                        header: "Alternative Login Identifiers",
+                        description: I18n.instance.t("governanceConnectors:listing.cards.alternativeLoginIdentifiers.description"),
+                        header: I18n.instance.t("governanceConnectors:listing.cards.alternativeLoginIdentifiers.title"),
                         id: ServerConfigurationsConstants.ALTERNATIVE_LOGIN_IDENTIFIER,
                         route: AppConstants.getPaths()
                             .get("ALTERNATIVE_LOGIN_IDENTIFIER_EDIT"),
@@ -253,8 +253,8 @@ export class GovernanceConnectorUtils {
                         testId: "alternative-login-identifier-card"
                     },
                     {
-                        description: "Customize username validation rules for your users.",
-                        header: "Username Validation",
+                        description: I18n.instance.t("governanceConnectors:listing.cards.usernameValidation.description"),
+                        header: I18n.instance.t("governanceConnectors:listing.cards.usernameValidation.title"),
                         id: ServerConfigurationsConstants.USERNAME_VALIDATION,
                         route: AppConstants.getPaths().get("USERNAME_VALIDATION_EDIT"),
                         testId: "username-validation-card"
@@ -262,21 +262,20 @@ export class GovernanceConnectorUtils {
                 ],
                 displayOrder: 1,
                 id: "login-identifier",
-                title: "Login Identifier"
+                title: I18n.instance.t("governanceConnectors:listing.categories.loginIdentifier")
             },
             {
                 connectors: [
                     {
-                        description: "Customize password validation rules for your users.",
-                        header: "Password Validation",
+                        description: I18n.instance.t("governanceConnectors:listing.cards.passwordValidation.description"),
+                        header: I18n.instance.t("governanceConnectors:listing.cards.passwordValidation.title"),
                         id: ServerConfigurationsConstants.IDENTITY_GOVERNANCE_PASSWORD_POLICIES_ID,
                         route: AppConstants.getPaths().get("VALIDATION_CONFIG_EDIT"),
                         testId: "password-validation-card"
                     },
                     {
-                        description: "Configure account lock on consecutive failed " +
-                            "login attempts.",
-                        header: "Login Attempts",
+                        description: I18n.instance.t("governanceConnectors:listing.cards.loginAttempts.description"),
+                        header: I18n.instance.t("governanceConnectors:listing.cards.loginAttempts.title"),
                         id: ServerConfigurationsConstants.LOGIN_ATTEMPT_SECURITY,
                         route: AppConstants.getPaths()
                             .get("GOVERNANCE_CONNECTOR_EDIT")
@@ -291,8 +290,8 @@ export class GovernanceConnectorUtils {
                         testId: "login-attempts-card"
                     },
                     {
-                        description: "Enable reCAPTCHA for the organization.",
-                        header: "Bot Detection",
+                        description: I18n.instance.t("governanceConnectors:listing.cards.botDetection.description"),
+                        header: I18n.instance.t("governanceConnectors:listing.cards.botDetection.title"),
                         id: ServerConfigurationsConstants.CAPTCHA_FOR_SSO_LOGIN_CONNECTOR_ID,
                         route: AppConstants.getPaths().get("GOVERNANCE_CONNECTOR_EDIT")
                             .replace(
@@ -306,7 +305,7 @@ export class GovernanceConnectorUtils {
                         testId: "bot-detection-card"
                     },
                     {
-                        description: "Manage and configure user session settings and preferences.",
+                        description: I18n.instance.t("governanceConnectors:listing.cards.sessionManagement.description"),
                         header: I18n.instance.t("sessionManagement:title"),
                         id: ServerConfigurationsConstants.SESSION_MANAGEMENT_CONNECTOR_ID,
                         route: AppConstants.getPaths().get("SESSION_MANAGEMENT"),
@@ -315,13 +314,13 @@ export class GovernanceConnectorUtils {
                 ],
                 displayOrder: 1,
                 id: "login-security",
-                title: "Login Security"
+                title: I18n.instance.t("governanceConnectors:listing.categories.loginSecurity")
             },
             {
                 connectors: [
                     {
-                        description: "Enable self registration for users of the organization.",
-                        header: "Self Registration",
+                        description: I18n.instance.t("governanceConnectors:listing.cards.selfRegistration.description"),
+                        header: I18n.instance.t("governanceConnectors:listing.cards.selfRegistration.title"),
                         id: ServerConfigurationsConstants.SELF_SIGN_UP_CONNECTOR_ID,
                         route: AppConstants.getPaths()
                             .get("GOVERNANCE_CONNECTOR_EDIT")
@@ -330,9 +329,8 @@ export class GovernanceConnectorUtils {
                         testId: "self-registration-card"
                     },
                     {
-                        description: "Allow users to set their own passwords during admin-initiated onboarding " +
-                                    "and configure related settings",
-                        header: "Invited User Registration",
+                        description: I18n.instance.t("governanceConnectors:listing.cards.invitedUserRegistration.description"),
+                        header: I18n.instance.t("governanceConnectors:listing.cards.invitedUserRegistration.title"),
                         id: ServerConfigurationsConstants.ASK_PASSWORD_CONNECTOR_ID,
                         route: AppConstants.getPaths().get("GOVERNANCE_CONNECTOR_EDIT")
                             .replace(":categoryId", ServerConfigurationsConstants.USER_ONBOARDING_CONNECTOR_ID)
@@ -344,7 +342,7 @@ export class GovernanceConnectorUtils {
                 ],
                 displayOrder: 1,
                 id: "user-onboarding",
-                title: "User Onboarding"
+                title: I18n.instance.t("governanceConnectors:listing.categories.userOnboarding")
             },
             {
                 connectors: [
@@ -385,8 +383,8 @@ export class GovernanceConnectorUtils {
             {
                 connectors: [
                     {
-                        description: "Enable self-service password recovery for users on the login page.",
-                        header: "Password Recovery",
+                        description: I18n.instance.t("governanceConnectors:listing.cards.passwordRecovery.description"),
+                        header: I18n.instance.t("governanceConnectors:listing.cards.passwordRecovery.title"),
                         id: ServerConfigurationsConstants.PASSWORD_RECOVERY,
                         route: AppConstants.getPaths()
                             .get("GOVERNANCE_CONNECTOR_EDIT")
@@ -397,8 +395,8 @@ export class GovernanceConnectorUtils {
                         testId: "password-recovery-card"
                     },
                     {
-                        description: "Enable self-service username recovery for users on the login page.",
-                        header: "Username Recovery",
+                        description: I18n.instance.t("governanceConnectors:listing.cards.usernameRecovery.description"),
+                        header: I18n.instance.t("governanceConnectors:listing.cards.usernameRecovery.title"),
                         id: ServerConfigurationsConstants.USERNAME_RECOVERY,
                         route: AppConstants.getPaths()
                             .get("USERNAME_RECOVERY_CONNECTOR_EDIT")
@@ -413,8 +411,8 @@ export class GovernanceConnectorUtils {
                         testId: "username-recovery-card"
                     },
                     {
-                        description: "Enable administrators to initiate password reset process for users.",
-                        header: "Admin Initiated Password Reset",
+                        description: I18n.instance.t("governanceConnectors:listing.cards.adminPasswordReset.description"),
+                        header: I18n.instance.t("governanceConnectors:listing.cards.adminPasswordReset.title"),
                         id: ServerConfigurationsConstants.ADMIN_FORCED_PASSWORD_RESET,
                         route: AppConstants.getPaths()
                             .get("GOVERNANCE_CONNECTOR_EDIT")
@@ -427,19 +425,19 @@ export class GovernanceConnectorUtils {
                 ],
                 displayOrder: 1,
                 id: "account-recovery",
-                title: "Account Recovery"
+                title: I18n.instance.t("governanceConnectors:listing.categories.accountRecovery")
             },
             {
                 connectors: [
                     {
-                        description: "Configure settings for SAML2 Web Single Sign-On functionality.",
+                        description: I18n.instance.t("governanceConnectors:listing.cards.saml2.description"),
                         header: I18n.instance.t("saml2Config:title"),
                         id: ServerConfigurationsConstants.SAML2_SSO_CONNECTOR_ID,
                         route: AppConstants.getPaths().get("SAML2_CONFIGURATION"),
                         testId: "saml2-web-sso-card"
                     },
                     {
-                        description: "Manage settings for WS-Federation based single sign-on.",
+                        description: I18n.instance.t("governanceConnectors:listing.cards.wsFederation.description"),
                         header: I18n.instance.t("wsFederationConfig:title"),
                         id: ServerConfigurationsConstants.WS_FEDERATION_CONNECTOR_ID,
                         route: AppConstants.getPaths().get("WSFED_CONFIGURATION"),
@@ -448,7 +446,7 @@ export class GovernanceConnectorUtils {
                 ],
                 displayOrder: 0,
                 id: "sso-settings",
-                title: "Single Sign-On (SSO) Settings"
+                title: I18n.instance.t("governanceConnectors:listing.categories.singleSignOn")
             },
             {
                 connectors: [
@@ -490,7 +488,7 @@ export class GovernanceConnectorUtils {
                 ],
                 displayOrder: 0,
                 id: "organization-settings",
-                title: "Organization Settings"
+                title: I18n.instance.t("governanceConnectors:listing.categories.organizationSettings")
             },
             {
                 connectors: [
@@ -506,7 +504,7 @@ export class GovernanceConnectorUtils {
                 ],
                 displayOrder: 0,
                 id: ServerConfigurationsConstants.PROVISIONING_SETTINGS_CATEGORY_ID,
-                title: "Provisioning Settings"
+                title: I18n.instance.t("governanceConnectors:listing.categories.provisioningSettings")
             },
             {
                 connectors: [

@@ -16,6 +16,10 @@
  * under the License.
  */
 export interface ConsoleSettingsNS {
+    pageTitle: string;
+    description: string;
+    urlLabel: string;
+    missingAdministratorRole: string;
     administrators: {
         add: {
             action: string;

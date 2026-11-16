@@ -24,6 +24,10 @@ import { ConsoleSettingsNS } from "../../../models";
 /* eslint-disable max-len */
 /* eslint-disable sort-keys */
 export const consoleSettings: ConsoleSettingsNS = {
+    pageTitle: "Console Settings",
+    description: "Configure settings related to your Console.",
+    urlLabel: "Console URL",
+    missingAdministratorRole: "The administrator role could not be loaded.",
     administrators: {
         add: {
             action: "Add Administrator",

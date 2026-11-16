@@ -188,7 +188,6 @@ const UsersPage: FunctionComponent<UsersPageInterface> = (
     const [ showBulkImportWizard, setShowBulkImportWizard ] = useState<boolean>(false);
     const [ triggerClearQuery, setTriggerClearQuery ] = useState<boolean>(false);
     const [ emailVerificationEnabled, setEmailVerificationEnabled ] = useState<boolean>(undefined);
-    const [ isNextPageAvailable, setIsNextPageAvailable ] = useState<boolean>(undefined);
     const [ isInvitedUsersNextPageAvailable, setIsInvitedUsersNextPageAvailable ] = useState<boolean>(undefined);
     const [ selectedAddUserType ] = useState<UserAccountTypes>(UserAccountTypes.USER);
     const [ userType, setUserType ] = useState<string>();
@@ -233,7 +232,9 @@ const UsersPage: FunctionComponent<UsersPageInterface> = (
             value: "Expired"
         }
     ];
-    const modifiedLimit: number = listItemLimit + TEMP_RESOURCE_LIST_ITEM_LIMIT_OFFSET;
+    // Stores without a reliable total need a lookahead record to detect the next page.
+    const requestedLimit: number = listItemLimit
+        + (isTotalUserCountFeatureDisabled ? TEMP_RESOURCE_LIST_ITEM_LIMIT_OFFSET : 0);
     // Excluding groups and roles from getUserList API call to improve performance.
     const excludedAttributes: string = UserManagementConstants.GROUPS_AND_ROLES_ATTRIBUTE;
 
@@ -288,7 +289,7 @@ const UsersPage: FunctionComponent<UsersPageInterface> = (
         error: userListFetchRequestError,
         mutate: mutateUserListFetchRequest
     } = useUsersList(
-        modifiedLimit,
+        requestedLimit,
         listOffset,
         combinedUserFilter,
         null,
@@ -464,34 +465,6 @@ const UsersPage: FunctionComponent<UsersPageInterface> = (
         invitationStatusOption ]);
 
     /**
-     * Returns a moderated users list.
-     *
-     * @remarks There is no proper way to count the total entries in the userstore with LDAP. So as a workaround, when
-     * fetching users, we request an extra entry to figure out if there is a next page.
-     * TODO: Remove this function and other related variables once there is a proper fix for LDAP pagination.
-     * @see {@link https://github.com/wso2/product-is/issues/7320}
-     *
-     * @param list - Users list retrieved from the API.
-     * @param requestedLimit - Requested item limit.
-     * @param popCount - Tempt count used which will be removed after figuring out if next page is available.
-     * @returns UserListInterface
-     */
-    const moderateUsersList = (list: UserListInterface, requestedLimit: number,
-        popCount: number = 1): UserListInterface => {
-
-        const moderated: UserListInterface = list;
-
-        if (moderated.itemsPerPage === requestedLimit) {
-            moderated.Resources.splice(-1, popCount);
-            setIsNextPageAvailable(true);
-        } else {
-            setIsNextPageAvailable(false);
-        }
-
-        return moderated;
-    };
-
-    /**
      * Transform the original users list response from the API.
      *
      * @param usersList - User list from the API.
@@ -504,7 +477,7 @@ const UsersPage: FunctionComponent<UsersPageInterface> = (
 
         const clonedUserList: UserListInterface = cloneDeep(usersList);
 
-        clonedUserList.Resources = clonedUserList?.Resources?.map((resource: UserBasicInterface) => {
+        clonedUserList.Resources = clonedUserList.Resources?.slice(0, listItemLimit).map((resource: UserBasicInterface) => {
             const userStore: string = resource.userName.split("/").length > 1
                 ? resource.userName.split("/")[0]
                 : userstoresConfig.primaryUserstoreName;
@@ -530,16 +503,15 @@ const UsersPage: FunctionComponent<UsersPageInterface> = (
             return resource;
         });
 
-        return moderateUsersList(clonedUserList, modifiedLimit, TEMP_RESOURCE_LIST_ITEM_LIMIT_OFFSET);
+        return clonedUserList;
     };
 
-    const usersList: UserListInterface = useMemo(() => transformUserList(originalUserList), [ originalUserList ]);
-    /**
-     * Extract total users count from API response
-     */
-    const totalUsers: number = useMemo(() => {
-        return originalUserList?.totalResults || 0;
-    }, [ originalUserList ]);
+    const usersList: UserListInterface = useMemo(
+        () => transformUserList(originalUserList), [ originalUserList, listItemLimit ]);
+    const totalUsers: number = originalUserList?.totalResults ?? 0;
+    const isNextPageAvailable: boolean = isTotalUserCountFeatureDisabled
+        ? (originalUserList?.Resources?.length ?? 0) > listItemLimit
+        : listOffset + listItemLimit <= totalUsers;
 
     /**
      * Resolves the attributes by which the users can be searched.
@@ -799,7 +771,9 @@ const UsersPage: FunctionComponent<UsersPageInterface> = (
                     />)
                 }
                 showPagination={ true }
-                totalPages={ resolveTotalPages() }
+                totalPages={ isTotalUserCountFeatureDisabled
+                    ? resolveTotalPages()
+                    : Math.max(1, Math.ceil(totalUsers / listItemLimit)) }
                 totalListSize={ totalUsers }
                 activePage={ resolveActivePage() }
                 showTotalListSize={ !isTotalUserCountFeatureDisabled }

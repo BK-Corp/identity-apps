@@ -70,6 +70,7 @@ import {
     DocumentationProvider,
     MediaContextProvider,
     NetworkErrorModal,
+    PaginationExtraPageSizesContext,
     SessionManagementProvider,
     SessionTimeoutModalTypes
 } from "@wso2is/react-components";
@@ -193,6 +194,10 @@ const App = ({
     const loginInit: boolean = useSelector((state: AppState) => state.auth.loginInit);
     const isPrivilegedUser: boolean = useSelector((state: AppState) => state.auth.isPrivilegedUser);
     const config: ConfigReducerStateInterface = useSelector((state: AppState) => state.config);
+    const extensionFeatures = config?.deployment?.extensions?.features as
+        Record<string, { enabled?: boolean | string }> | undefined;
+    const extraPageSizes: readonly number[] =
+        String(extensionFeatures?.largePageSizes?.enabled) === "true" ? [ 100, 500 ] : [];
     const appFaviconPath: string = useSelector((state: AppState) => state?.config?.ui?.appFaviconPath);
     const appTitle: string = useSelector((state: AppState) => state?.config?.ui?.appTitle);
     const uuid: string = useSelector((state: AppState) => state.profile.profileInfo.id);
@@ -660,14 +665,16 @@ const App = ({
                                                     }
                                                 />
                                                 <UserStoresProvider>
-                                                    <Base
-                                                        onAgentManagementEnableStatusChange={
-                                                            onAgentManagementEnableStatusChange
-                                                        }
-                                                        onCustomerDataServiceStatusChange={
-                                                            onCustomerDataServiceStatusChange
-                                                        }
-                                                    />
+                                                    <PaginationExtraPageSizesContext.Provider value={ extraPageSizes }>
+                                                        <Base
+                                                            onAgentManagementEnableStatusChange={
+                                                                onAgentManagementEnableStatusChange
+                                                            }
+                                                            onCustomerDataServiceStatusChange={
+                                                                onCustomerDataServiceStatusChange
+                                                            }
+                                                        />
+                                                    </PaginationExtraPageSizesContext.Provider>
                                                 </UserStoresProvider>
                                             </>
                                         </SessionManagementProvider>

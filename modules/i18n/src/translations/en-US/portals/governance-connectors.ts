@@ -25,6 +25,68 @@ import { governanceConnectorsNS } from "../../../models";
 /* eslint-disable max-len */
 /* eslint-disable sort-keys */
 export const governanceConnectors: governanceConnectorsNS = {
+    listing: {
+        categories: {
+            loginIdentifier: "Login Identifier",
+            loginSecurity: "Login Security",
+            userOnboarding: "User Onboarding",
+            accountRecovery: "Account Recovery",
+            singleSignOn: "Single Sign-On (SSO) Settings",
+            organizationSettings: "Organization Settings",
+            provisioningSettings: "Provisioning Settings"
+        },
+        cards: {
+            alternativeLoginIdentifiers: {
+                title: "Alternative Login Identifiers",
+                description: "Configure alternative login identifier settings."
+            },
+            usernameValidation: {
+                title: "Username Validation",
+                description: "Customize username validation rules for your users."
+            },
+            passwordValidation: {
+                title: "Password Validation",
+                description: "Customize password validation rules for your users."
+            },
+            loginAttempts: {
+                title: "Login Attempts",
+                description: "Configure account lock on consecutive failed login attempts."
+            },
+            botDetection: {
+                title: "Bot Detection",
+                description: "Enable reCAPTCHA for the organization."
+            },
+            sessionManagement: {
+                description: "Manage and configure user session settings and preferences."
+            },
+            selfRegistration: {
+                title: "Self Registration",
+                description: "Enable self registration for users of the organization."
+            },
+            invitedUserRegistration: {
+                title: "Invited User Registration",
+                description: "Allow users to set their own passwords during admin-initiated onboarding and configure related settings."
+            },
+            passwordRecovery: {
+                title: "Password Recovery",
+                description: "Enable self-service password recovery for users on the login page."
+            },
+            usernameRecovery: {
+                title: "Username Recovery",
+                description: "Enable self-service username recovery for users on the login page."
+            },
+            adminPasswordReset: {
+                title: "Admin Initiated Password Reset",
+                description: "Enable administrators to initiate password reset process for users."
+            },
+            saml2: {
+                description: "Configure settings for SAML2 Web Single Sign-On functionality."
+            },
+            wsFederation: {
+                description: "Manage settings for WS-Federation based single sign-on."
+            }
+        }
+    },
     goBackLoginAndRegistration: "Go back to login & registration",
     categories: "Categories",
     connectorSubHeading: "Configure {{ name }} settings.",

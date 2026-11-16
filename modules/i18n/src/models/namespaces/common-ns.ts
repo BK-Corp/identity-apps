@@ -20,6 +20,15 @@
  * Schema for the common namespace
  */
 export interface CommonNS {
+    pagination?: {
+        firstPage: string;
+        itemsPerPage: string;
+        lastPage: string;
+        navigation: string;
+        nextPage: string;
+        previousPage: string;
+        summary: string;
+    };
     access: string;
     actions: string;
     activate: string;

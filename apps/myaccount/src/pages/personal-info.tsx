@@ -115,7 +115,7 @@ const PersonalInfoPage:  FunctionComponent<PersonalInfoPagePropsInterface> = (
 
     return (
         <PageLayout
-            pageTitle="Personal Info"
+            pageTitle={ t("myAccount:pages.personalInfo.title") }
             title={ t("myAccount:pages.personalInfo.title") }
             description={
                 isFeatureEnabled(

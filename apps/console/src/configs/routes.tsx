@@ -1674,7 +1674,7 @@ export const getAppViewRoutes = (): RouteInterface[] => {
                 icon: <GearIcon fill="black" className="icon" />
             },
             id: "consoleSettings",
-            name: "Console Settings",
+            name: "consoleSettings:pageTitle",
             order: 30,
             path: AppConstants.getPaths().get("CONSOLE_SETTINGS"),
             protected: true,

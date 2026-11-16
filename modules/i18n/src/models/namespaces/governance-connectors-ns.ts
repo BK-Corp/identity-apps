@@ -19,6 +19,68 @@
 import { NotificationItem } from "../common";
 
 export interface governanceConnectorsNS {
+    listing: {
+        categories: {
+            loginIdentifier: string;
+            loginSecurity: string;
+            userOnboarding: string;
+            accountRecovery: string;
+            singleSignOn: string;
+            organizationSettings: string;
+            provisioningSettings: string;
+        };
+        cards: {
+            alternativeLoginIdentifiers: {
+                title: string;
+                description: string;
+            };
+            usernameValidation: {
+                title: string;
+                description: string;
+            };
+            passwordValidation: {
+                title: string;
+                description: string;
+            };
+            loginAttempts: {
+                title: string;
+                description: string;
+            };
+            botDetection: {
+                title: string;
+                description: string;
+            };
+            sessionManagement: {
+                description: string;
+            };
+            selfRegistration: {
+                title: string;
+                description: string;
+            };
+            invitedUserRegistration: {
+                title: string;
+                description: string;
+            };
+            passwordRecovery: {
+                title: string;
+                description: string;
+            };
+            usernameRecovery: {
+                title: string;
+                description: string;
+            };
+            adminPasswordReset: {
+                title: string;
+                description: string;
+            };
+            saml2: {
+                description: string;
+            };
+            wsFederation: {
+                description: string;
+            };
+        };
+    };
     dangerZone: {
         actionTitle: string;
         heading: string;

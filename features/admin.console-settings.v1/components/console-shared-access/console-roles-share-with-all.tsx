@@ -161,7 +161,7 @@ const ConsoleRolesShareWithAll: FunctionComponent<ConsoleRolesShareWithAllPropsI
                 data-componentid={ `${componentId}-autocomplete` }
                 className="console-roles-share-with-all-autocomplete"
                 loading={ isConsoleRolesFetchRequestLoading || isSearching }
-                placeholder={ t("consoleSettings:sharedAccess.modes.shareWithSelectedPlaceholder") }
+                placeholder={ t("consoleSettings:sharedAccess.searchAvailableRolesPlaceholder") }
                 options={ consoleRoles?.Resources ?? [] }
                 value={ selectedRoles }
                 onChange={ (

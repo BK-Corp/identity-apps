@@ -156,7 +156,6 @@ const Header: FunctionComponent<HeaderPropsInterface> = ({
     const isPrivilegedUser: boolean = useSelector((state: AppState) => state.auth.isPrivilegedUser);
     const gettingStartedFeatureConfig: FeatureAccessConfigInterface =
         useSelector((state: AppState) => state.config.ui.features.gettingStarted);
-    const scopes: string = useSelector((state: AppState) => state.auth.allowedScopes);
     const userOrganizationID: string = useSelector((state: AppState) => state?.organization?.userOrganizationId);
     const showLanguageSwitcher: boolean = useSelector(
         (state: AppState) => state.config.ui.i18nConfigs.showLanguageSwitcher
@@ -251,20 +250,16 @@ const Header: FunctionComponent<HeaderPropsInterface> = ({
     }, [ tenantDomain, associatedTenants ]);
 
     /**
-     * Show the organization switching dropdown only if
-     *  - the organizations feature is enabled
-     *  - the extensions config enables this
-     *  - the requires scopes are there
-     *  - the organization management feature is enabled by the backend
-     *  - the user is logged in to a non-super-tenant account
+     * Show the organization switcher when organization management and the Console feature allow it.
      */
     const isOrgSwitcherEnabled: boolean = useMemo(() => (
+        config.ui.features.organizations?.enabled !== false &&
         isOrganizationManagementEnabled &&
         (organizationType === OrganizationType.SUPER_ORGANIZATION ||
             organizationType === OrganizationType.FIRST_LEVEL_ORGANIZATION ||
             organizationType === OrganizationType.SUBORGANIZATION ||
             organizationConfigs.showSwitcherInTenants)
-    ), [ tenantDomain, organizationType, scopes ]);
+    ), [ config.ui.features.organizations?.enabled, isOrganizationManagementEnabled, organizationType ]);
 
     const resolveUsername = (): string => {
         if (profileInfo?.name?.givenName) {

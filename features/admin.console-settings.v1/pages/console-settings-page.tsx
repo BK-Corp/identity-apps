@@ -69,10 +69,10 @@ const ConsoleSettingsPage: FunctionComponent<ConsoleSettingsPageInterface> = (
     return (
         <ConsoleSettingsProvider>
             <PageLayout
-                pageTitle={ "Console Settings" }
-                title={ "Console Settings" }
+                pageTitle={ t("consoleSettings:pageTitle") }
+                title={ t("consoleSettings:pageTitle") }
                 description={ (<>
-                Configure settings related to your Console
+                    { t("consoleSettings:description") }
                     <DocumentationLink
                         link={
                             getLink("manage.administrators.learnMore")
@@ -85,7 +85,7 @@ const ConsoleSettingsPage: FunctionComponent<ConsoleSettingsPageInterface> = (
                 data-componentid={ `${ componentId }-page-layout` }
                 action={ (
                     <TextField
-                        label="Console URL"
+                        label={ t("consoleSettings:urlLabel") }
                         id="filled-start-adornment"
                         InputProps={ {
                             endAdornment: (
@@ -94,7 +94,7 @@ const ConsoleSettingsPage: FunctionComponent<ConsoleSettingsPageInterface> = (
                                 >
                                     <div>
                                         <IconButton
-                                            aria-label="Reset field to default"
+                                            aria-label={ t("common:copyToClipboard") }
                                             className="reset-field-to-default-adornment"
                                             onMouseEnter={ () => {
                                                 setIsConsoleUrlCopied(false);

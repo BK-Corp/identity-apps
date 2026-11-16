@@ -20,6 +20,15 @@ import { CommonNS } from "../../../models";
 
 /* eslint-disable max-len */
 export const common: CommonNS = {
+    pagination: {
+        firstPage: "Trang đầu",
+        itemsPerPage: "Số mục mỗi trang",
+        lastPage: "Trang cuối",
+        navigation: "Điều hướng phân trang",
+        nextPage: "Trang tiếp theo",
+        previousPage: "Trang trước",
+        summary: "{{start}}–{{end}} trên {{total}} mục"
+    },
     access: "Truy cập",
     actions: "Thao tác",
     activate: "Kích hoạt",

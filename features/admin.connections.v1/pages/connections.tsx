@@ -112,11 +112,10 @@ const ConnectionsPage: FC<ConnectionsPropsInterface> = (props: ConnectionsPropsI
         featureConfig?.identityVerificationProviders?.scopes?.read);
     const hasFlowExtensionReadPermissions: boolean = useRequiredScopes(
         featureConfig?.flowExtensions?.scopes?.read);
+    const isFlowExtensionListEnabled: boolean = featureConfig?.flowExtensions?.enabled === true
+        && isFeatureEnabled(featureConfig.flowExtensions, "flowExtensions.list");
     // The Flow Extension create option requires both the capability to be enabled and the create scope.
-    const isFlowExtensionCreatable: boolean = Boolean(
-        featureConfig?.flowExtensions?.enabled
-        && isFeatureEnabled(featureConfig?.flowExtensions, "flowExtensions.list")
-        && hasFlowExtensionCreatePermissions);
+    const isFlowExtensionCreatable: boolean = isFlowExtensionListEnabled && hasFlowExtensionCreatePermissions;
     // Show the "New Connection" button when the user can create a connection or a flow extension.
     const canCreateConnectionOrFlowExtension: boolean =
         hasConnectionCreatePermissions || isFlowExtensionCreatable;
@@ -151,7 +150,7 @@ const ConnectionsPage: FC<ConnectionsPropsInterface> = (props: ConnectionsPropsI
         isIdVPFeatureEnabled && hasIdVPReadPermissions,
         !isLocalEmailOTPAuthenticatorEnabled,
         !isLocalSMSOTPAuthenticatorEnabled,
-        hasFlowExtensionReadPermissions
+        isFlowExtensionListEnabled && hasFlowExtensionReadPermissions
     );
 
     /**

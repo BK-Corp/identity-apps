@@ -590,7 +590,7 @@ export const myAccount: MyAccountNS = {
             appSwitch: {
                 console: {
                     description: "Quản lý dành cho nhà phát triển hoặc quản trị viên",
-                    name: "Bảng điều khiển"
+                    name: "Quản trị xác thực tập trung"
                 },
                 myAccount: {
                     description: "Quản lý tài khoản của bạn",

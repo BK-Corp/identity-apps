@@ -175,7 +175,7 @@ const AccountSecurityPage: FunctionComponent<AccountSecurityPagePropsInterface>=
 
     return (
         <PageLayout
-            pageTitle="Security"
+            pageTitle={ t("myAccount:pages.security.title") }
             title={ t("myAccount:pages.security.title") }
             description={
                 (!isNonLocalCredentialUser

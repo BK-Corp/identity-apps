@@ -8529,4 +8529,20 @@
 "Organization Settings",
 "Email & SMS",
 "Home",
-"Resources"]
+"Resources",
+"Console Settings",
+"Configure settings related to your Console.",
+"The administrator role could not be loaded.",
+"Login Identifier",
+"Login Security",
+"Single Sign-On (SSO) Settings",
+"Provisioning Settings",
+"Configure alternative login identifier settings.",
+"Customize username validation rules for your users.",
+"Configure account lock on consecutive failed login attempts.",
+"Manage and configure user session settings and preferences.",
+"Username Recovery",
+"Admin Initiated Password Reset",
+"Configure settings for SAML2 Web Single Sign-On functionality.",
+"Manage settings for WS-Federation based single sign-on."
+]

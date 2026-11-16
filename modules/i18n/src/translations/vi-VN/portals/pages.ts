@@ -97,8 +97,8 @@ export const pages: pagesNS = {
         title: "Quản trị viên & Nhà phát triển"
     },
     issuerUsageScope: {
-        subTitle: "Cấu hình phạm vi sử dụng issuer cho tổ chức.",
-        title: "Phạm vi sử dụng issuer"
+        subTitle: "Cấu hình phạm vi sử dụng bên phát hành mã thông báo cho tổ chức.",
+        title: "Phạm vi sử dụng bên phát hành mã thông báo"
     },
     fapiSecurityPolicy: {
         subTitle: "Cấu hình hồ sơ bảo mật FAPI áp dụng cho các ứng dụng của tổ chức.",

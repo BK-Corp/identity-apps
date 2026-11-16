@@ -24,6 +24,11 @@ export interface MultiValue {
     value: string;
 }
 
+export interface ProfileRole extends MultiValue {
+    audienceDisplay?: string;
+    audienceType?: string;
+}
+
 /**
  * Name model
  */
@@ -49,7 +54,7 @@ export interface BasicProfileInterface {
     phoneNumbers: MultiValue[];
     organisation: string;
     responseStatus: number;
-    roles?: MultiValue[];
+    roles?: ProfileRole[];
     name: Name;
     profileUrl: string;
     pendingEmails?: string | PendingEmail[] | any;

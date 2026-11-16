@@ -98,14 +98,17 @@ const ConsoleSharedAccess: FunctionComponent<ConsoleSharedAccessPropsInterface> 
     const isReadOnly: boolean = !(useRequiredScopes(applicationsFeatureConfig?.scopes?.update)) || isFeatureLocked;
 
     const {
-        consoleRoles: administratorRole,
-        consoleAdminRoleFetchRequestError
+        consoleRoles: administratorRoles,
+        consoleRolesFetchRequestError: consoleAdminRoleFetchRequestError,
+        isConsoleRolesFetchRequestLoading: isAdministratorRoleLoading
     } = useConsoleRoles(
         true,
         UIConstants.DEFAULT_RESOURCE_LIST_ITEM_LIMIT,
         null,
         `displayName eq ${ ConsoleRolesOnboardingConstants.ADMINISTRATOR }`
     );
+
+    const administratorRole: RolesInterface | undefined = administratorRoles?.Resources?.[0];
 
     const {
         consoleRoles,
@@ -143,9 +146,9 @@ const ConsoleSharedAccess: FunctionComponent<ConsoleSharedAccessPropsInterface> 
      * If the Administrator role is fetched, set it as the selected role.
      */
     useEffect(() => {
-        if (administratorRole?.Resources?.length > 0) {
-            setSelectedRoles([ administratorRole?.Resources[0] ]);
-            setInitialSelectedRoles([ administratorRole?.Resources[0] ]);
+        if (administratorRole) {
+            setSelectedRoles([ administratorRole ]);
+            setInitialSelectedRoles([ administratorRole ]);
         }
     }, [ administratorRole ]);
 
@@ -177,7 +180,7 @@ const ConsoleSharedAccess: FunctionComponent<ConsoleSharedAccessPropsInterface> 
                     }) as RolesInterface
                 );
 
-            if (initialRoles?.length > 0) {
+            if (administratorRole && initialRoles?.length > 0) {
                 const tempInitialRoles: RolesInterface[] = [ ...initialRoles ];
                 // Check if the administrator role is already available in the initial roles.
                 const isAdministratorRoleAvailable: boolean = tempInitialRoles.some(
@@ -188,7 +191,7 @@ const ConsoleSharedAccess: FunctionComponent<ConsoleSharedAccessPropsInterface> 
                 // If the administrator role is not available,
                 // add it to the initial roles in the first position.
                 if (!isAdministratorRoleAvailable) {
-                    tempInitialRoles.unshift(administratorRole?.Resources[0]);
+                    tempInitialRoles.unshift(administratorRole);
                 } else {
                     // If the administrator role is available, move it to the first position.
                     const administratorRoleIndex: number = tempInitialRoles.findIndex(
@@ -197,14 +200,14 @@ const ConsoleSharedAccess: FunctionComponent<ConsoleSharedAccessPropsInterface> 
                     );
 
                     tempInitialRoles.splice(administratorRoleIndex, 1);
-                    tempInitialRoles.unshift(administratorRole?.Resources[0]);
+                    tempInitialRoles.unshift(administratorRole);
                 }
 
                 setSelectedRoles(tempInitialRoles);
                 setInitialSelectedRoles(tempInitialRoles);
             }
         }
-    }, [ originalOrganizationTree ]);
+    }, [ originalOrganizationTree, administratorRole ]);
 
     /**
      * If the Administrator role is not fetched, show an error.
@@ -213,7 +216,7 @@ const ConsoleSharedAccess: FunctionComponent<ConsoleSharedAccessPropsInterface> 
         if (consoleRolesFetchRequestError || consoleAdminRoleFetchRequestError) {
             dispatch(addAlert({
                 description: t("consoleSettings:sharedAccess.notifications.fetchRoles.error.description",
-                    { error: consoleRolesFetchRequestError.message }),
+                    { error: (consoleRolesFetchRequestError ?? consoleAdminRoleFetchRequestError)?.message }),
                 level: AlertLevels.ERROR,
                 message: t("consoleSettings:sharedAccess.notifications.fetchRoles.error.message")
             }));
@@ -239,8 +242,8 @@ const ConsoleSharedAccess: FunctionComponent<ConsoleSharedAccessPropsInterface> 
         setAddedRoles({});
         setRemovedRoles({});
         setRoleSelections({});
-        setSelectedRoles([ administratorRole?.Resources[0] ]);
-        setInitialSelectedRoles([ administratorRole?.Resources[0] ]);
+        setSelectedRoles(administratorRole ? [ administratorRole ] : []);
+        setInitialSelectedRoles(administratorRole ? [ administratorRole ] : []);
         setClearAdvancedRoleSharing(false);
     };
 
@@ -462,7 +465,8 @@ const ConsoleSharedAccess: FunctionComponent<ConsoleSharedAccessPropsInterface> 
         }
     };
 
-    if (isOrganizationTreeFetchRequestLoading || isOrganizationTreeFetchRequestValidating) {
+    if (isOrganizationTreeFetchRequestLoading || isOrganizationTreeFetchRequestValidating ||
+        isAdministratorRoleLoading) {
         return <ContentLoader />;
     }
 
@@ -487,8 +491,8 @@ const ConsoleSharedAccess: FunctionComponent<ConsoleSharedAccessPropsInterface> 
                                     setAddedRoles({});
                                     setRemovedRoles({});
                                     setRoleSelections({});
-                                    setSelectedRoles([ administratorRole?.Resources[0] ]);
-                                    setInitialSelectedRoles([ administratorRole?.Resources[0] ]);
+                                    setSelectedRoles(administratorRole ? [ administratorRole ] : []);
+                                    setInitialSelectedRoles(administratorRole ? [ administratorRole ] : []);
                                 }
 
                                 // Do not clear advanced role sharing states when switching modes from SELECTED to ALL
@@ -515,7 +519,7 @@ const ConsoleSharedAccess: FunctionComponent<ConsoleSharedAccessPropsInterface> 
                             <AnimatePresence mode="wait">
                                 {
                                     sharedAccessMode === RoleSharingModes.SELECTED
-                                    && (
+                                    && administratorRole && (
                                         <motion.div
                                             key="selected-orgs-block"
                                             initial={ { height: 0, opacity: 0 } }
@@ -526,7 +530,7 @@ const ConsoleSharedAccess: FunctionComponent<ConsoleSharedAccessPropsInterface> 
                                             <ConsoleRolesShareWithAll
                                                 selectedRoles={ selectedRoles }
                                                 setSelectedRoles={ setSelectedRoles }
-                                                administratorRole={ administratorRole?.Resources[0] }
+                                                administratorRole={ administratorRole }
                                                 onRoleChange={
                                                     updateRoleSelectionForAllOrganizations }
                                             />
@@ -534,6 +538,11 @@ const ConsoleSharedAccess: FunctionComponent<ConsoleSharedAccessPropsInterface> 
                                     )
                                 }
                             </AnimatePresence>
+                            { !administratorRole && (
+                                <Alert severity="warning">
+                                    { t("consoleSettings:missingAdministratorRole") }
+                                </Alert>
+                            ) }
                             <Alert
                                 severity="info"
                                 className="mt-1 mb-2"
@@ -585,7 +594,7 @@ const ConsoleSharedAccess: FunctionComponent<ConsoleSharedAccessPropsInterface> 
                         data-componentid={ `${componentId}-save-button` }
                         variant="contained"
                         size="small"
-                        disabled={ isReadOnly }
+                        disabled={ isReadOnly || !administratorRole }
                         onClick={ () => submitSharedRoles() }
                     >
                         { t("common:save") }

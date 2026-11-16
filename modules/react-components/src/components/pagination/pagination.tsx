@@ -18,7 +18,8 @@
 
 import { IdentifiableComponentInterface, TestableComponentInterface } from "@wso2is/core/models";
 import classNames from "classnames";
-import React, { FunctionComponent, ReactElement, useEffect, useRef, useState } from "react";
+import React, { FunctionComponent, ReactElement, createContext, useContext, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
     Button,
     Dropdown,
@@ -28,6 +29,8 @@ import {
     Pagination as SemanticPagination
 } from "semantic-ui-react";
 import "./pagination.scss";
+
+export const PaginationExtraPageSizesContext = createContext<readonly number[]>([]);
 
 /**
  * Prop types for the pagination component.
@@ -142,6 +145,8 @@ export const Pagination: FunctionComponent<PaginationPropsInterface> = (
 ): ReactElement => {
 
     const [ activePage, setActivePage ] = useState<number>(1);
+    const { t } = useTranslation();
+    const extraPageSizes: readonly number[] = useContext(PaginationExtraPageSizesContext);
 
     const init = useRef(true);
 
@@ -203,18 +208,18 @@ export const Pagination: FunctionComponent<PaginationPropsInterface> = (
     }, [ listItemLimit ]);
 
     const generatePageCountDropdownOptions = (): DropdownItemProps[] => {
-        const options = [];
+        const sizes: Set<number> = new Set(extraPageSizes);
 
         for (let i = itemsPerPageDropdownLowerLimit; i <= itemsPerPageDropdownUpperLimit;
             i += itemsPerPageDropdownMultiple) {
-            options.push({
-                key: i,
-                text: i,
-                value: i
-            });
+            sizes.add(i);
         }
 
-        return options;
+        return Array.from(sizes).sort((a: number, b: number) => a - b).map((size: number) => ({
+            key: size,
+            text: size,
+            value: size
+        }));
     };
 
     /**
@@ -259,7 +264,12 @@ export const Pagination: FunctionComponent<PaginationPropsInterface> = (
 
         return (
             <span className="pagination-summary">
-                { `${startIndex} - ${endIndex} of ${totalListSize}` }
+                { t("common:pagination.summary", {
+                    defaultValue: "{{start}} - {{end}} of {{total}}",
+                    end: endIndex,
+                    start: startIndex,
+                    total: totalListSize
+                }) }
             </span>
         );
     };
@@ -278,12 +288,15 @@ export const Pagination: FunctionComponent<PaginationPropsInterface> = (
      * @returns the child content
      */
     const renderChildren = (): ReactElement => {
-
+        const pageSizeLabel: string = itemsPerPageDropdownLabel ?? t("common:pagination.itemsPerPage", {
+            defaultValue: "Items per page"
+        });
         const ItemsPerPageDropdown: ReactElement | false = (
             showItemsPerPageDropdown && (
                 <label className="page-limit-label">
-                    { itemsPerPageDropdownLabel }
+                    { pageSizeLabel }
                     <Dropdown
+                        aria-label={ pageSizeLabel }
                         data-componentid={ `${ componentId }-items-per-page-dropdown` }
                         data-testid={ `${ testId }-items-per-page-dropdown` }
                         className="labeled horizontal right page-limit-dropdown"
@@ -319,11 +332,11 @@ export const Pagination: FunctionComponent<PaginationPropsInterface> = (
                                     handleMinimalPageChange(activePage - 1);
                                 }
                             } }
-                            aria-label="Previous Page"
+                            aria-label={ t("common:pagination.previousPage", { defaultValue: "Previous page" }) }
                             data-componentid={ `${ componentId }-prev-button` }
                             data-testid={ `${ testId }-prev-button` }
                         >
-                            { previousButtonText }
+                            { previousButtonText ?? t("common:previous", { defaultValue: "Previous" }) }
                         </Button>
                         { renderListSummary() }
                         <Button
@@ -337,11 +350,11 @@ export const Pagination: FunctionComponent<PaginationPropsInterface> = (
                                     handleMinimalPageChange(activePage + 1);
                                 }
                             } }
-                            aria-label="Next Page"
+                            aria-label={ t("common:pagination.nextPage", { defaultValue: "Next page" }) }
                             data-componentid={ `${ componentId }-next-button` }
                             data-testid={ `${ testId }-next-button` }
                         >
-                            { nextButtonText }
+                            { nextButtonText ?? t("common:next", { defaultValue: "Next" }) }
                         </Button>
                     </div>
                 </>
@@ -353,6 +366,15 @@ export const Pagination: FunctionComponent<PaginationPropsInterface> = (
                 { ItemsPerPageDropdown }
                 { renderListSummary() }
                 <SemanticPagination
+                    aria-label={ t("common:pagination.navigation", { defaultValue: "Pagination navigation" }) }
+                    firstItem={ { "aria-label": t("common:pagination.firstPage", { defaultValue: "First page" }),
+                        content: "«" } }
+                    lastItem={ { "aria-label": t("common:pagination.lastPage", { defaultValue: "Last page" }),
+                        content: "»" } }
+                    nextItem={ { "aria-label": t("common:pagination.nextPage", { defaultValue: "Next page" }),
+                        content: "⟩" } }
+                    prevItem={ { "aria-label": t("common:pagination.previousPage", { defaultValue: "Previous page" }),
+                        content: "⟨" } }
                     { ...rest }
                     totalPages={ totalPages }
                     className="list-pagination"
@@ -383,13 +405,10 @@ Pagination.defaultProps =  {
     "data-componentid": "pagination",
     "data-testid": "pagination",
     float: "right",
-    itemsPerPageDropdownLabel: "Items per page",
     itemsPerPageDropdownLowerLimit: 10,
     itemsPerPageDropdownMultiple: 10,
     itemsPerPageDropdownUpperLimit: 50,
     minimal: false,
-    nextButtonText: "Next",
-    previousButtonText: "Previous",
     showItemsPerPageDropdown: false,
     showPagesOnMinimalMode: false
 };

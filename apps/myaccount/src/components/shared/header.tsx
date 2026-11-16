@@ -73,7 +73,7 @@ import { Gravatar } from "./gravatar";
 import { AppConstants } from "../../constants";
 import { commonConfig } from "../../extensions";
 import { history, resolveUserstore } from "../../helpers";
-import { AuthStateInterface, ConfigReducerStateInterface } from "../../models";
+import { AuthStateInterface, ConfigReducerStateInterface, ProfileRole } from "../../models";
 import { AppState } from "../../store";
 import {
     getProfileInformation,
@@ -105,10 +105,6 @@ export const Header: FunctionComponent<HeaderPropsInterface> = (
 
     const dispatch: ThunkDispatch<AppState, void, Action> = useDispatch();
 
-    const [ userStore, setUserstore ] = useState<string>(null);
-    const [ showAppSwitchButton, setShowAppSwitchButton ] = useState<boolean>(
-        true
-    );
     const [ openLanguageSwitcher, setOpenLanguageSwitcher ] = useState<boolean>(
         false
     );
@@ -148,6 +144,10 @@ export const Header: FunctionComponent<HeaderPropsInterface> = (
     const profileDetails: AuthStateInterface = useSelector(
         (state: AppState) => state.authenticationInformation
     );
+    const canAccessConsole: boolean = window["AppUtils"]?.getConfig()?.isSaas
+        ? commonConfig?.utils?.isConsoleNavigationAllowed(resolveUserstore(profileDetails?.profileInfo?.userName ?? ""))
+        : (profileDetails?.profileInfo?.roles ?? []).some((role: ProfileRole) =>
+            role.audienceType === "application" && role.audienceDisplay === "Console");
     const isReadOnlyUser: string = useSelector(
         (state: AppState) =>
             state.authenticationInformation.profileInfo.isReadOnly
@@ -178,29 +178,6 @@ export const Header: FunctionComponent<HeaderPropsInterface> = (
             dispatch((getProfileLinkedAccounts() as unknown) as AnyAction);
         }
     }, []);
-
-    /**
-     * Sets whether to show apps in dropdown.
-     */
-    useEffect(() => {
-        setShowAppSwitchButton(showAppSwitchButtonConfig);
-        if (!commonConfig?.utils?.isConsoleNavigationAllowed(userStore)) {
-            setShowAppSwitchButton(false);
-        }
-    }, [ showAppSwitchButtonConfig, userStore ]);
-
-    /**
-     * Sets user store of the user.
-     */
-    useEffect(() => {
-        if (profileDetails?.profileInfo?.userName) {
-            const userstore: string = resolveUserstore(
-                profileDetails.profileInfo.userName
-            );
-
-            setUserstore(userstore);
-        }
-    }, [ profileDetails?.profileInfo ]);
 
     /**
      * Handles language switch action.
@@ -308,14 +285,15 @@ export const Header: FunctionComponent<HeaderPropsInterface> = (
     const resolveConsoleAppSwitchMenuItem = (): ReactElement => {
 
         return (
-            showAppSwitchButton &&
+            String(showAppSwitchButtonConfig) === "true" && canAccessConsole &&
                 !(CommonUtils?.isProfileReadOnly(isReadOnlyUser)) &&
-                    consoleAppURL && consoleAppURL != "" ? (
+                    consoleAppURL ? (
                     <MenuItem
-                        key={
-                            t("myAccount:components.header.appSwitch.console.name")
-                        }
-                        onClick={ () => window.open(consoleAppURL, "_blank", "noopener") }>
+                        key="console"
+                        component="a"
+                        href={ consoleAppURL }
+                        target="_blank"
+                        rel="noopener noreferrer">
                         <ListItemIcon>
                             <RectangleLineIcon fill="black" />
                         </ListItemIcon>
