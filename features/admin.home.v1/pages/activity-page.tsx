@@ -36,10 +36,23 @@ import Typography from "@oxygen-ui/react/Typography";
 import { AsgardeoSPAClient, HttpClientInstance, HttpResponse } from "@asgardeo/auth-react";
 import { IdentifiableComponentInterface } from "@wso2is/core/models";
 import { PageLayout, PaginationExtraPageSizesContext } from "@wso2is/react-components";
-import {
-    Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis
-} from "recharts";
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import React, { FunctionComponent, ReactElement, useCallback, useContext, useEffect, useState } from "react";
+import {
+    ChartConfig,
+    ChartContainer,
+    ChartLegend,
+    ChartLegendContent,
+    ChartTooltip,
+    ChartTooltipContent
+} from "../components/shadcn-chart";
+
+/** Same series colours as the /quantri analytics page (shadcn chart tokens). */
+const ACTIVITY_CHART_CONFIG: ChartConfig = {
+    loginFailure: { color: "hsl(0 74% 42%)", label: "Thất bại" },
+    loginSuccess: { color: "hsl(var(--chart-3))", label: "Thành công" },
+    logout: { color: "hsl(var(--chart-6))", label: "Đăng xuất" }
+};
 
 /**
  * The customer admin portal is served from the same origin as the Console (`/quantri`). Its API accepts the
@@ -402,8 +415,12 @@ const ActivityPage: FunctionComponent<IdentifiableComponentInterface> = (
                             <Typography variant="subtitle1">
                                 Đăng nhập theo thời gian (mỗi cột { stats.interval })
                             </Typography>
-                            <Box sx={ { height: 240, mt: 2 } }>
-                                <ResponsiveContainer width="100%" height="100%">
+                            <Box sx={ { mt: 2 } }>
+                                <ChartContainer
+                                    config={ ACTIVITY_CHART_CONFIG }
+                                    height={ 240 }
+                                    data-componentid="activity-page-login-chart"
+                                >
                                     <BarChart
                                         data={ stats.timeline.map((p: ActivityPointInterface) => ({
                                             ...p,
@@ -415,13 +432,18 @@ const ActivityPage: FunctionComponent<IdentifiableComponentInterface> = (
                                         <CartesianGrid strokeDasharray="3 3" vertical={ false } />
                                         <XAxis dataKey="label" minTickGap={ 24 } fontSize={ 12 } />
                                         <YAxis allowDecimals={ false } fontSize={ 12 } />
-                                        <Tooltip />
-                                        <Legend />
-                                        <Bar dataKey="loginSuccess" name="Thành công" stackId="a" fill="#2e7d32" />
-                                        <Bar dataKey="loginFailure" name="Thất bại" stackId="a" fill="#d32f2f" />
-                                        <Bar dataKey="logout" name="Đăng xuất" fill="#78909c" />
+                                        <ChartTooltip content={ <ChartTooltipContent /> } />
+                                        <ChartLegend content={ <ChartLegendContent /> } />
+                                        <Bar dataKey="loginSuccess" stackId="a" fill="var(--color-loginSuccess)" />
+                                        <Bar
+                                            dataKey="loginFailure"
+                                            stackId="a"
+                                            fill="var(--color-loginFailure)"
+                                            radius={ [ 3, 3, 0, 0 ] }
+                                        />
+                                        <Bar dataKey="logout" fill="var(--color-logout)" radius={ [ 3, 3, 0, 0 ] } />
                                     </BarChart>
-                                </ResponsiveContainer>
+                                </ChartContainer>
                             </Box>
                         </CardContent>
                     </Card>
