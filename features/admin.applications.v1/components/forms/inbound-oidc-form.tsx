@@ -1611,6 +1611,33 @@ export const InboundOIDCForm: FunctionComponent<InboundOIDCFormPropsInterface> =
             values.get("bindingType") !== SupportedAccessTokenBindingTypes.NONE;
     };
 
+    const supportsGracefulRotation: boolean = typeof metadata?.defaultGracefulRefreshTokenRotationEnabled === "boolean"
+        || typeof initialValues?.refreshToken?.gracefulRefreshTokenRotationEnabled === "boolean";
+
+    const getRefreshTokenConfiguration = (values: Map<string, FormValue>): OIDCDataInterface["refreshToken"] => {
+        const renewRefreshToken: boolean = values.get("RefreshToken")?.length > 0;
+        const gracefulRotationEnabled: boolean =
+            renewRefreshToken && values.get("GracefulRefreshTokenRotation")?.length > 0;
+
+        return {
+            expiryInSeconds: values.get("expiryInSeconds")
+                ? parseInt(values.get("expiryInSeconds") as string, 10)
+                : Number(metadata?.defaultRefreshTokenExpiryTime),
+            extendRenewedRefreshTokenExpiryTime:
+                renewRefreshToken && values.get("extendExpiryTime")?.includes("extendExpiryTime"),
+            renewRefreshToken,
+            ...(supportsGracefulRotation && {
+                gracefulRefreshTokenReuseLimit: gracefulRotationEnabled
+                    ? parseInt(values.get("gracefulRefreshTokenReuseLimit") as string, 10) || 0
+                    : 0,
+                gracefulRefreshTokenRotationEnabled: gracefulRotationEnabled,
+                gracefulRefreshTokenRotationValidityPeriod: gracefulRotationEnabled
+                    ? parseInt(values.get("gracefulRefreshTokenRotationValidityPeriod") as string, 10) || 0
+                    : 0
+            })
+        };
+    };
+
     /**
      * Prepares form values for submit.
      *
@@ -1664,27 +1691,7 @@ export const InboundOIDCForm: FunctionComponent<InboundOIDCFormPropsInterface> =
                     frontChannelLogoutUrl: values.get("frontChannelLogoutUrl")
                 },
                 publicClient: !isMobileApplication ? values.get("supportPublicClients")?.length > 0 : true,
-                refreshToken: (() => {
-                    const isRenew: boolean = values.get("RefreshToken")?.length > 0;
-                    const isGraceful: boolean =
-                        isRenew && values.get("GracefulRefreshTokenRotation")?.length > 0;
-
-                    return {
-                        expiryInSeconds: values.get("expiryInSeconds")
-                            ? parseInt(values.get("expiryInSeconds"), 10)
-                            : Number(metadata?.defaultRefreshTokenExpiryTime),
-                        extendRenewedRefreshTokenExpiryTime:
-                            isRenew && values.get("extendExpiryTime")?.includes("extendExpiryTime"),
-                        gracefulRefreshTokenReuseLimit: isGraceful
-                            ? parseInt(values.get("gracefulRefreshTokenReuseLimit"), 10) || 0
-                            : 0,
-                        gracefulRefreshTokenRotationEnabled: isGraceful,
-                        gracefulRefreshTokenRotationValidityPeriod: isGraceful
-                            ? parseInt(values.get("gracefulRefreshTokenRotationValidityPeriod"), 10) || 0
-                            : 0,
-                        renewRefreshToken: isRenew
-                    };
-                })(),
+                refreshToken: getRefreshTokenConfiguration(values),
                 scopeValidators: values.get("scopeValidator"),
                 subjectToken: {
                     applicationSubjectTokenExpiryInSeconds : values.get("applicationSubjectTokenExpiryInSeconds")
@@ -1963,27 +1970,7 @@ export const InboundOIDCForm: FunctionComponent<InboundOIDCFormPropsInterface> =
                     : initialValues?.logout?.frontChannelLogoutUrl
             },
             publicClient: true,
-            refreshToken: (() => {
-                const isRenew: boolean = values.get("RefreshToken")?.length > 0;
-                const isGraceful: boolean =
-                    isRenew && values.get("GracefulRefreshTokenRotation")?.length > 0;
-
-                return {
-                    expiryInSeconds: values.get("expiryInSeconds")
-                        ? parseInt(values.get("expiryInSeconds"), 10)
-                        : Number(metadata?.defaultRefreshTokenExpiryTime),
-                    extendRenewedRefreshTokenExpiryTime:
-                        isRenew && values.get("extendExpiryTime")?.includes("extendExpiryTime"),
-                    gracefulRefreshTokenReuseLimit: isGraceful
-                        ? parseInt(values.get("gracefulRefreshTokenReuseLimit"), 10) || 0
-                        : 0,
-                    gracefulRefreshTokenRotationEnabled: isGraceful,
-                    gracefulRefreshTokenRotationValidityPeriod: isGraceful
-                        ? parseInt(values.get("gracefulRefreshTokenRotationValidityPeriod"), 10) || 0
-                        : 0,
-                    renewRefreshToken: isRenew
-                };
-            })(),
+            refreshToken: getRefreshTokenConfiguration(values),
             subjectToken: {
                 applicationSubjectTokenExpiryInSeconds : values.get("applicationSubjectTokenExpiryInSeconds")
                     ? parseInt(values.get("applicationSubjectTokenExpiryInSeconds"), 10)
@@ -4262,7 +4249,7 @@ export const InboundOIDCForm: FunctionComponent<InboundOIDCFormPropsInterface> =
                                         </Hint>
                                     </Grid.Column>
                                 </Grid.Row>
-                                <Grid.Row columns={ 1 }>
+                                { supportsGracefulRotation && <Grid.Row columns={ 1 }>
                                     <Grid.Column mobile={ 16 } tablet={ 16 } computer={ 16 }>
                                         <Field
                                             ref={ gracefulRefreshTokenRotation }
@@ -4295,8 +4282,8 @@ export const InboundOIDCForm: FunctionComponent<InboundOIDCFormPropsInterface> =
                                                 ".fields.gracefulRefreshTokenRotation.hint") }
                                         </Hint>
                                     </Grid.Column>
-                                </Grid.Row>
-                                { isGracefulRefreshTokenRotationEnabled && (
+                                </Grid.Row> }
+                                { supportsGracefulRotation && isGracefulRefreshTokenRotationEnabled && (
                                     <>
                                         <Grid.Row columns={ 1 }>
                                             <Grid.Column mobile={ 16 } tablet={ 16 } computer={ 16 }>
